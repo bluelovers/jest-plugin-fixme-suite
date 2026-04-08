@@ -8,7 +8,8 @@
  * @see https://jestjs.io/docs/en/custom-reporters
  */
 
-import type { AggregatedResult, Reporter, TestContext } from '@jest/reporters';
+import type { AggregatedResult, Test, TestResult, TestContext } from '@jest/test-result';
+import type { Reporter } from '@jest/reporters';
 
 /**
  * FixmeReporter 類別實現
@@ -41,12 +42,14 @@ class FixmeReporter implements Reporter
 	 * @param test - Test 上下文 / Test context
 	 * @param testResult - 測試結果 / Test result
 	 */
-	onTestResult(test: TestContext, testResult: jest.TestResult): void
+	onTestResult(test: Test, testResult: TestResult): void
 	{
-		// 這裡可以處理個別測試結果
-		// Here we can process individual test results
-		// 但主要邏輯在 onRunComplete
-		// But main logic is in onRunComplete
+		/**
+		 * 這裡可以處理個別測試結果
+		 * Here we can process individual test results
+		 * 但主要邏輯在 onRunComplete
+		 * But main logic is in onRunComplete
+		 */
 	}
 
 	/**
@@ -58,8 +61,10 @@ class FixmeReporter implements Reporter
 	 */
 	onRunComplete(contexts: Set<TestContext>, results: AggregatedResult): void
 	{
-		// 優先從全域變數獲取結果（較精確）
-		// Get results from global variable first (more accurate)
+		/**
+		 * 優先從全域變數獲取結果（較精確）
+		 * Get results from global variable first (more accurate)
+		 */
 		const globalResults = (globalThis as unknown as {
 			__FIXME_RESULTS__?: Array<{
 				title: string;
@@ -77,25 +82,29 @@ class FixmeReporter implements Reporter
 
 		if (globalResults && globalResults.length > 0)
 		{
-			// 過濾出 fixme 測試結果
-			// Filter fixme test results
+			/**
+			 * 過濾出 fixme 測試結果
+			 * Filter fixme test results
+			 */
 			fixmeResults = globalResults.filter(r => r.isFixme);
 		}
 		else
 		{
-			// 備用方案：從 testResults 標題中解析
-			// Fallback: parse from testResults titles
+			/**
+			 * 備用方案：從 testResults 標題中解析
+			 * Fallback: parse from testResults titles
+			 */
 			results.testResults.forEach((suite) =>
 			{
-				suite.testResults.forEach((test) =>
+				suite.testResults.forEach((testCase) =>
 				{
-					if (test.title.startsWith('[FIXME]') || test.title.includes('fixme'))
+					if (testCase.title.startsWith('[FIXME]') || testCase.title.includes('fixme'))
 					{
 						fixmeResults.push({
-							title: test.title,
-							status: test.status,
+							title: testCase.title,
+							status: testCase.status,
 							// @ts-ignore
-							error: test.failureMessages?.[0],
+							error: testCase.failureMessages?.[0],
 						});
 					}
 				});
@@ -124,8 +133,10 @@ class FixmeReporter implements Reporter
 
 		const total = fixmeResults.length;
 
-		// 使用顏色輸出
-		// Use colored output
+		/**
+		 * 使用顏色輸出
+		 * Use colored output
+		 */
 		const yellow = '\x1b[33m';
 		const green = '\x1b[32m';
 		const red = '\x1b[31m';
@@ -136,8 +147,10 @@ class FixmeReporter implements Reporter
 		console.log(`${cyan}🔧 FIXME SUMMARY${reset}`);
 		console.log('='.repeat(60));
 
-		// 顯示每個 fixme 的狀態
-		// Show each fixme status
+		/**
+		 * 顯示每個 fixme 的狀態
+		 * Show each fixme status
+		 */
 		fixmeResults.forEach((item) =>
 		{
 			if (item.status === 'passed')

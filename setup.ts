@@ -5,6 +5,15 @@
  * 透過 setupFilesAfterEnv 載入
  * Load via setupFilesAfterEnv
  */
+import type * as I_ from './lib/types';
 
-export { default as setupFixme } from './lib/jest-fixme-setup';
+import { default as setupFixme } from './lib/jest-fixme-setup';
 export { initFixme } from './lib/jest-fixme';
+
+/**
+ * 自動執行初始化
+ * Auto execute initialization
+ */
+setupFixme();
+
+export { setupFixme };

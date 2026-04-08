@@ -7,6 +7,7 @@
  */
 
 import { initFixme } from './jest-fixme';
+import type { Global } from '@jest/types';
 
 /**
  * 初始化 fixme
@@ -14,16 +15,14 @@ import { initFixme } from './jest-fixme';
  */
 export function setupFixme(): void
 {
-	// 初始化 fixme 並掛載到全域
-	// Initialize fixme and mount to global
+	/**
+	 * 初始化 fixme 並掛載到全域
+	 * Initialize fixme and mount to global
+	 */
 	initFixme(globalThis as typeof globalThis & {
-		it: typeof import('@jest/core').test;
-		test: typeof import('@jest/core').test;
+		it: Global.GlobalAdditions['it'];
+		test: Global.GlobalAdditions['test'];
 	});
 }
-
-// 自動執行初始化
-// Auto execute initialization
-setupFixme();
 
 export default setupFixme;
