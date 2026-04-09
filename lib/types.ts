@@ -21,4 +21,12 @@ declare global
 			fixme: Global.GlobalAdditions['it'];
 		}
 	}
+
+	// eslint-disable-next-line @typescript-eslint/no-namespace
+	namespace GlobalThis
+	{
+		/** 全域 fixme 結果 / Global fixme results */
+		// @ts-ignore
+		let __FIXME_RESULTS__: IFixmeResult[];
+	}
 }
