@@ -1,3 +1,4 @@
+/// <reference types="jest" />
 import type { Global } from '@jest/types';
 
 declare global

@@ -7,7 +7,7 @@
  *
  * @see https://jestjs.io/docs/en/custom-reporters
  */
-
+/// <reference types="jest" />
 import { envBool2 } from 'env-bool';
 import type { AggregatedResult, Test, TestContext, TestResult } from '@jest/test-result';
 import type { Reporter } from '@jest/reporters';

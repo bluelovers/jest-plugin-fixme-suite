@@ -5,7 +5,7 @@
  * 透過 setupFilesAfterEnv 載入 fixme 函數並掛載到全域
  * Load fixme function and mount to global via setupFilesAfterEnv
  */
-
+/// <reference types="jest" />
 import { initFixme } from './jest-fixme';
 import type { Global } from '@jest/types';
 

@@ -11,6 +11,7 @@
 // 使用 @types/jest 而非 @jest/core
 // Use @types/jest instead of @jest/core
 
+/// <reference types="jest" />
 import { IFixmeFunction, IFixmeResult } from './types';
 
 /**
