@@ -4,12 +4,9 @@
  *
  * @see https://github.com/facebook/jest
  */
-import type * as I_ from './lib/types';
-
 export {
-	IFixmeResult,
-	IFixmeFunction,
 	createFixmeFunction,
 	initFixme,
 	fixmeResults,
 } from './lib/jest-fixme';
+export type * from './lib/types';

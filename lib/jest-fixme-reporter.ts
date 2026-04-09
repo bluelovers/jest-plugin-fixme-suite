@@ -8,21 +8,11 @@
  * @see https://jestjs.io/docs/en/custom-reporters
  */
 
-import type { AggregatedResult, Test, TestResult, TestContext } from '@jest/test-result';
+import { envBool2 } from 'env-bool';
+import type { AggregatedResult, Test, TestContext, TestResult } from '@jest/test-result';
 import type { Reporter } from '@jest/reporters';
 import { chalkByConsole } from 'debug-color2';
-
-/**
- * FixmeReporter 選項接口
- * FixmeReporter options interface
- */
-export interface IFixmeReporterOptions
-{
-	/** 是否顯示 FIXME SUMMARY / Whether to show FIXME SUMMARY */
-	showSummary?: boolean;
-	/** 是否顯示每個 fixme 的詳細結果 / Whether to show each fixme detail */
-	showDetails?: boolean;
-}
+import { IFixmeReporterOptions } from './types';
 
 /**
  * FixmeReporter 類別實現
@@ -49,14 +39,14 @@ class FixmeReporter implements Reporter
 		/**
 		 * 優先使用選項，否則從環境變數讀取
 		 * Prefer options, otherwise read from environment variables
+		 *
+		 * disableSummary/disableDetails 預設為 false（預設顯示）
+		 * disableSummary/disableDetails default to false (show by default)
 		 */
-		const envShowSummary = process.env.JEST_FIXME_SHOW_SUMMARY;
-		const envShowDetails = process.env.JEST_FIXME_SHOW_DETAILS;
-
 		this._options = {
-			showSummary: options.showSummary ?? (envShowSummary === 'false' ? false : true),
-			showDetails: options.showDetails ?? (envShowDetails === 'false' ? false : true),
 			...options,
+			disableSummary: envBool2(options.disableSummary ?? process.env['JEST_FIXME_DISABLE_SUMMARY']),
+			disableDetails: envBool2(options.disableDetails ?? process.env['JEST_FIXME_DISABLE_DETAILS']),
 		};
 	}
 
@@ -161,8 +151,11 @@ class FixmeReporter implements Reporter
 		/**
 		 * 根據選項決定是否顯示
 		 * Decide whether to display based on options
+		 *
+		 * disableSummary 為 true 時不顯示摘要
+		 * When disableSummary is true, do not show summary
 		 */
-		if (!this._options.showSummary)
+		if (this._options.disableSummary)
 		{
 			return;
 		}
@@ -174,10 +167,10 @@ class FixmeReporter implements Reporter
 		chalkByConsole((chalk, console) =>
 		{
 			/**
-			 * 顯示每個 fixme 的狀態（如果啟用）
-			 * Show each fixme status (if enabled)
+			 * 顯示每個 fixme 的狀態（如果未禁用）
+			 * Show each fixme status (if not disabled)
 			 */
-			if (this._options.showDetails)
+			if (!this._options.disableDetails)
 			{
 				console.log('\n' + '='.repeat(60));
 				console.log(`${chalk.cyan('FIXME SUMMARY')}`);
@@ -210,7 +203,7 @@ class FixmeReporter implements Reporter
 			console.log(`FIXME Tests: ${chalk.green(`${passed}`)} passed, ${chalk.red(`${failed}`)} failed, ${total} total`);
 			console.log(`(${chalk.yellow('These failures do not affect overall test results / CI status')})`);
 
-			if (this._options.showDetails)
+			if (!this._options.disableDetails)
 			{
 				console.log('='.repeat(60) + '\n');
 			}

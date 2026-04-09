@@ -11,23 +11,7 @@
 // 使用 @types/jest 而非 @jest/core
 // Use @types/jest instead of @jest/core
 
-/**
- * fixme 測試結果類型
- * fixme test result type
- */
-export interface IFixmeResult
-{
-	/** 測試標題 / Test title */
-	title: string;
-	/** 執行狀態 / Execution status */
-	status: 'pending' | 'passed' | 'failed';
-	/** 執行時間（毫秒）/ Execution duration in milliseconds */
-	duration?: number;
-	/** 錯誤資訊 / Error information */
-	error?: Error | null;
-	/** 是否為 fixme 測試 / Whether this is a fixme test */
-	isFixme: true;
-}
+import { IFixmeFunction, IFixmeResult } from './types';
 
 /**
  * 儲存所有 fixme 測試結果的陣列
@@ -45,19 +29,6 @@ declare global
 		let __FIXME_RESULTS__: IFixmeResult[];
 	}
 }
-
-/**
- * fixme 函式類型
- * fixme function type
- */
-export type IFixmeFunction = ((title: string, fn: jest.ProvidesCallback, timeout?: number) => jest.It) & {
-	/** 跳過 fixme 測試 / Skip fixme tests */
-	skip: typeof test.skip;
-	/** 只執行 fixme 測試 / Only run fixme tests */
-	only: typeof test.only;
-	/** 標記為 todo / Mark as todo */
-	todo: typeof test.todo;
-};
 
 /**
  * 檢查是否為 async 函式

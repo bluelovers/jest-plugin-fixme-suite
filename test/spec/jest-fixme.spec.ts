@@ -9,7 +9,8 @@
 /// <reference types="jest" />
 /// <reference types="node" />
 
-import { createFixmeFunction, fixmeResults, IFixmeResult } from '../../lib/jest-fixme';
+import { createFixmeFunction, fixmeResults } from '../../lib/jest-fixme';
+import { IFixmeResult } from '../../lib/types';
 
 describe('jest-fixme lib', () =>
 {

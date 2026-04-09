@@ -130,6 +130,16 @@ test.fixme.only('標題', () => { /* ... */ })
 
 ## 設定選項 (Configuration Options)
 
+### 環境變數
+
+```bash
+# 禁用 FIXME SUMMARY 顯示（預設：顯示）
+JEST_FIXME_DISABLE_SUMMARY=true
+
+# 禁用 fixme 詳細結果顯示（預設：顯示）
+JEST_FIXME_DISABLE_DETAILS=true
+```
+
 ### setupFilesAfterEnv
 
 ```js
