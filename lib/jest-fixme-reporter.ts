@@ -10,6 +10,7 @@
 
 import type { AggregatedResult, Test, TestResult, TestContext } from '@jest/test-result';
 import type { Reporter } from '@jest/reporters';
+import { chalkByConsole } from 'debug-color2';
 
 /**
  * FixmeReporter 類別實現
@@ -137,41 +138,38 @@ class FixmeReporter implements Reporter
 		 * 使用顏色輸出
 		 * Use colored output
 		 */
-		const yellow = '\x1b[33m';
-		const green = '\x1b[32m';
-		const red = '\x1b[31m';
-		const reset = '\x1b[0m';
-		const cyan = '\x1b[36m';
-
-		console.log('\n' + '='.repeat(60));
-		console.log(`${cyan}🔧 FIXME SUMMARY${reset}`);
-		console.log('='.repeat(60));
-
-		/**
-		 * 顯示每個 fixme 的狀態
-		 * Show each fixme status
-		 */
-		fixmeResults.forEach((item) =>
+		chalkByConsole((chalk, console) =>
 		{
-			if (item.status === 'passed')
-			{
-				console.log(`${green}✅${reset} ${item.title}`);
-			}
-			else
-			{
-				console.log(`${red}❌${reset} ${item.title}`);
-				if (item.error)
-				{
-					const msg = item.error instanceof Error ? item.error.message : String(item.error);
-					console.log(`   ${yellow}→${reset} ${msg.split('\n')[0]}`);
-				}
-			}
-		});
+			console.log('\n' + '='.repeat(60));
+			console.log(`${chalk.cyan('🔧 FIXME SUMMARY')}`);
+			console.log('='.repeat(60));
 
-		console.log('\n' + '-'.repeat(60));
-		console.log(`${cyan}📊 ${total} fixme, ${green}${passed} passed${reset}, ${red}${failed} failed${reset}`);
-		console.log(`(${yellow}這些失敗不會影響整體測試結果 / CI 狀態${reset})`);
-		console.log('='.repeat(60) + '\n');
+			/**
+			 * 顯示每個 fixme 的狀態
+			 * Show each fixme status
+			 */
+			fixmeResults.forEach((item) =>
+			{
+				if (item.status === 'passed')
+				{
+					console.log(`${chalk.green('✅')} ${item.title}`);
+				}
+				else
+				{
+					console.log(`${chalk.red('❌')} ${item.title}`);
+					if (item.error)
+					{
+						const msg = item.error instanceof Error ? item.error.message : String(item.error);
+						console.log(`   ${chalk.yellow('→')} ${msg.split('\n')[0]}`);
+					}
+				}
+			});
+
+			console.log('\n' + '-'.repeat(60));
+			console.log(`${chalk.cyan('📊')} ${total} fixme, ${chalk.green(`${passed} passed`)}, ${chalk.red(`${failed} failed`)}`);
+			console.log(`(${chalk.yellow('這些失敗不會影響整體測試結果 / CI 狀態')})`);
+			console.log('='.repeat(60) + '\n');
+		});
 	}
 }
 
