@@ -1,6 +1,6 @@
 {
   "name": "jest-plugin-fixme-suite",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "一個 Jest 插件，提供 fixme() API，讓測試可以正常執行，但失敗不會導致整體 suite 失敗 (Jest plugin that provides fixme() API - tests run but failures don't fail the suite)",
   "keywords": [
     "jest",

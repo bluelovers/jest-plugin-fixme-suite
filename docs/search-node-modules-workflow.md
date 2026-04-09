@@ -25,45 +25,48 @@ node_modules/
 
 ### 常見問題
 
-使用 Glob 工具搜尋時，可能無法找到符號連結指向的套件：
+使用 OpenCode Glob 工具搜尋時，可能無法找到符號連結指向的套件：
 ```
-// ❌ Glob 找不到
+// ❌ OpenCode Glob 找不到 pnpm 的符號連結
 glob('node_modules/env-bool/**/*')
 
-// ✅ PowerShell 找得到
-Get-ChildItem -Path node_modules -Recurse -Directory -Filter env-bool
+// ✅ PowerShell Get-ChildItem 找得到
+powershell -Command '$p="node_modules"; $f="env-bool"; Get-ChildItem -Path $p -Filter $f | ForEach-Object { Write-Output ("`n" + $_.FullName); Get-ChildItem -Path $_.FullName | ForEach-Object { $s = ""; if($_.PSIsContainer){$s="/"}; "├─ " + $_.Name + $s } }'
 ```
 
 ---
 
 ## 搜尋方法與流程
 
-### PowerShell
+### PowerShell（推薦）
 
 **執行環境**：PowerShell
 
 ```powershell
 # 搜尋套件目錄
-powershell -Command "dir node_modules/<pkg>"
-
-# 完整遞迴搜尋
-powershell -Command "Get-ChildItem -Path node_modules -Recurse -Directory -Filter <pkg>"
+powershell -Command '$p="node_modules"; $f="<pkg>"; Get-ChildItem -Path $p -Filter $f | ForEach-Object { Write-Output ("`n" + $_.FullName); Get-ChildItem -Path $_.FullName | ForEach-Object { $s = ""; if($_.PSIsContainer){$s="/"}; "├─ " + $_.Name + $s } }'
 ```
 
 **範例**：
+
+指定套件名稱 例如: `env-bool`
+
 ```powershell
-powershell -Command "dir node_modules/env-bool"
+powershell -Command '$p="node_modules"; $f="env-bool"; Get-ChildItem -Path $p -Filter $f | ForEach-Object { Write-Output ("`n" + $_.FullName); Get-ChildItem -Path $_.FullName | ForEach-Object { $s = ""; if($_.PSIsContainer){$s="/"}; "├─ " + $_.Name + $s } }'
+```
+
+模糊搜尋名稱 例如: `*env*`
+
+```powershell
+powershell -Command '$p="node_modules"; $f="*env*"; Get-ChildItem -Path $p -Filter $f | ForEach-Object { Write-Output ("`n" + $_.FullName); Get-ChildItem -Path $_.FullName | ForEach-Object { $s = ""; if($_.PSIsContainer){$s="/"}; "├─ " + $_.Name + $s } }'
 ```
 
 **輸出**：
 ```
-    Directory: D:\project\node_modules\env-bool
-
-Mode                 LastWriteTime         Length Name
-----                 -------------         ------ ----
-d-----        2026/4/9        12:53                dist
-d-----        2026/4/9        12:53                src
--a----        2026/4/9        12:53             100 package.json
+D:\project\node_modules\env-bool
+├─ dist/
+├─ package.json
+├─ src/
 ```
 
 ---
@@ -73,23 +76,51 @@ d-----        2026/4/9        12:53                src
 **執行環境**：cmd
 
 ```cmd
-# 搜尋套件檔案（遞迴）
-cmd /c "dir node_modules\<pkg> /s /b"
+cmd /c "echo %cd%\node_modules\<pkg> & for /f "delims=" %i in ('dir node_modules\<pkg> /b') do @for %j in ("node_modules\<pkg>\%i") do @echo ├─ [%~aj] %i"
+
+cmd /c "dir node_modules\<pkg>"
 ```
 
 **⚠️ 注意**：此語法需要在 cmd.exe 中執行，PowerShell 無法直接使用 `/s /b` 參數
 
 **範例**：
 ```cmd
-cmd /c "dir node_modules\env-bool /s /b"
+cmd /c "echo %cd%\node_modules\env-bool & for /f "delims=" %i in ('dir node_modules\env-bool /b') do @for %j in ("node_modules\env-bool\%i") do @echo ├─ [%~aj] %i"
 ```
 
 **輸出**：
+
 ```
-D:\project\node_modules\env-bool\dist\index.cjs
-D:\project\node_modules\env-bool\package.json
-D:\project\node_modules\env-bool\src\index.ts
-...
+D:\Users\WebstormProjects\nodejs-yarn\jest-plugin-fixme-suite\node_modules\env-bool 
+├─ [--a--------] CHANGELOG.md
+├─ [d----------] dist
+├─ [--a--------] package.json
+├─ [--a--------] README.md
+├─ [d----------] src
+```
+
+**範例**：
+```cmd
+cmd /c "dir node_modules\env-bool"
+```
+
+**輸出**：
+
+```
+ 磁碟區 D 中的磁碟沒有標籤。                                                                                                                                          
+ 磁碟區序號:  5041-C551
+
+ D:\Users\WebstormProjects\nodejs-yarn\jest-plugin-fixme-suite\node_modules\env-bool 的目錄
+
+2026/04/09  下午 01:49    <DIR>          .
+2026/04/09  下午 01:49    <DIR>          ..
+2026/04/09  下午 01:49             1,406 CHANGELOG.md
+2026/04/09  下午 01:49    <DIR>          dist
+2026/04/09  下午 01:49             3,804 package.json
+2026/04/09  下午 01:49             4,580 README.md
+2026/04/09  下午 01:49    <DIR>          src
+               3 個檔案           9,790 位元組
+               4 個目錄  1,539,959,083,008 位元組可用
 ```
 
 ---
@@ -118,21 +149,50 @@ D:\project\node_modules\.pnpm\env-bool@2.0.2\node_modules\env-bool\dist\index.cj
 
 ---
 
-### Glob（有限制）
+### OpenCode Glob 工具（有限制）
 
-**執行環境**：Node.js
+**執行環境**：OpenCode 工具
 
-**限制**：當 pnpm 使用符號連結時，Glob 可能無法正確解析
+**限制**：當 pnpm 使用符號連結時，OpenCode Glob 工具可能無法正確解析符號連結
 
 ```typescript
 import { glob } from 'glob';
 
-// 嘗試搜尋
-const files = glob('node_modules/env-bool/**/*');
+// 嘗試搜尋（可能失敗）
+const files = glob('node_modules/env-bool/**/*')
 
 // 解決方案：搜尋 .pnpm 目錄
-const files = glob('node_modules/.pnpm/**/env-bool/**/*');
+const files = glob('node_modules/.pnpm/**/env-bool/**/*')
 ```
+
+**⚠️ 注意**：這裡的 `glob` 是指 OpenCode 平台提供的 Glob 工具指令，並非 Node.js 的 glob 套件
+
+---
+
+### bash（需要 WSL 或 Git Bash）
+
+**執行環境**：bash（如 WSL、Git Bash、或 Windows 上的 bash 相容環境）
+
+```bash
+# 搜尋套件目錄
+bash -c "find node_modules -name '<pkg>' -type d"
+
+# 或使用 ls 遞迴
+bash -c "ls -d node_modules/*/<pkg>"
+```
+
+**範例**：
+```bash
+bash -c "find node_modules -name 'env-bool' -type d"
+bash -c "ls -d node_modules/*/env-bool"
+```
+
+**輸出**：
+```
+node_modules/env-bool
+```
+
+**⚠️ 注意**：在 Windows 原生環境下需要安裝 WSL 或 Git Bash 才能使用 bash 指令
 
 ---
 
@@ -140,11 +200,12 @@ const files = glob('node_modules/.pnpm/**/env-bool/**/*');
 
 | 需求 | 命令 |
 |------|------|
-| 搜尋套件目錄 | `powershell -Command "dir node_modules/<pkg>"` |
-| 完整遞迴搜尋 | `powershell -Command "Get-ChildItem -Path node_modules -Recurse -Directory -Filter <pkg>"` |
-| 搜尋套件檔案（遞迴） | `cmd /c "dir node_modules\<pkg> /s /b"` |
-| 取得入口點 | `node -e "console.log(require.resolve('<pkg>'))"` |
-| 取得根目錄 | `node -e "console.log(require.resolve('<pkg>/package.json'))"` |
+| 搜尋套件目錄（PowerShell） | `powershell -Command '$p="node_modules"; $f="<pkg>"; Get-ChildItem -Path $p -Filter $f | ForEach-Object { Write-Output ("`n" + $_.FullName); Get-ChildItem -Path $_.FullName | ForEach-Object { $s = ""; if($_.PSIsContainer){$s="/"}; "├─ " + $_.Name + $s } }'` |
+| 模糊搜尋（PowerShell） | `powershell -Command '$p="node_modules"; $f="*<關鍵字>*"; Get-ChildItem -Path $p -Filter $f | ForEach-Object { Write-Output ("`n" + $_.FullName); Get-ChildItem -Path $_.FullName | ForEach-Object { $s = ""; if($_.PSIsContainer){$s="/"}; "├─ " + $_.Name + $s } }'` |
+| 搜尋套件檔案（cmd） | `cmd /c "dir node_modules\<pkg> /s /b"` |
+| 取得入口點（Node.js） | `node -e "console.log(require.resolve('<pkg>'))"` |
+| 取得根目錄（Node.js） | `node -e "console.log(require.resolve('<pkg>/package.json'))"` |
+| 搜尋套件目錄（bash） | `bash -c "find node_modules -name '<pkg>' -type d"` |
 
 ---
 
@@ -153,16 +214,19 @@ const files = glob('node_modules/.pnpm/**/env-bool/**/*');
 ```
 需要搜尋 node_modules 中的套件？
     │
-    ├─ 是 → 使用 PowerShell？
+    ├─ 是 → 使用 PowerShell？（推薦）
     │         │
-    │         ├─ 是 → powershell -Command "dir node_modules/<pkg>"
-    │         │         或 powershell -Command "Get-ChildItem ... -Filter <pkg>"
+    │         ├─ 是 → powershell 指令
     │         │
     │         └─ 否 → 使用 cmd？
     │                   │
-    │                   ├─ 是 → cmd /c "dir node_modules\<pkg> /s /b"
+    │                   ├─ 是 → cmd 指令
     │                   │
-    │                   └─ 否 → node -e "require.resolve('...')"
+    │                   └─ 否 → 使用 bash？
+    │                             │
+    │                             ├─ 是 → bash 指令
+    │                             │
+    │                             └─ 否 → node 指令
     │
     └─ 否 → 結束
 ```
@@ -171,12 +235,12 @@ const files = glob('node_modules/.pnpm/**/env-bool/**/*');
 
 ## 常見錯誤排除
 
-### Glob 找不到 pnpm 套件
+### OpenCode Glob 找不到 pnpm 套件
 
-**原因**：Glob 無法處理 pnpm 的符號連結結構
+**原因**：OpenCode Glob 工具無法處理 pnpm 的符號連結結構
 
 **解決方案**：
-1. 使用 PowerShell `Get-ChildItem`
+1. 使用 PowerShell 指令
 2. 使用 Node.js `require.resolve()`
 3. 或直接搜尋 `.pnpm/` 目錄
 
@@ -190,36 +254,5 @@ const files = glob('node_modules/.pnpm/**/env-bool/**/*');
 pnpm list <package>
 
 # 重新安裝
-pnpm install <package>
+pnpm add <package>
 ```
-
----
-
-## 範例：搜尋 env-bool 套件
-
-### Step 1：使用 PowerShell 搜尋目錄
-
-```powershell
-powershell -Command "dir node_modules/env-bool"
-```
-
-### Step 2：使用 cmd 搜尋檔案
-
-```cmd
-cmd /c "dir node_modules\env-bool /s /b"
-```
-
-### Step 3：使用 Node.js 取得實際路徑
-
-```node
-node -e "console.log(require.resolve('env-bool'))"
-# Output: D:\project\node_modules\.pnpm\env-bool@2.0.2\node_modules\env-bool\dist\index.cjs
-```
-
----
-
-## 更新日誌
-
-| 日期 | 描述 |
-|------|------|
-| 2026-04-09 | 初始版本 |
