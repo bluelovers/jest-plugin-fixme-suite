@@ -2,5 +2,11 @@
   "extends": "@bluelovers/tsconfig/esm/mapfile.json",
   "compilerOptions": {
     "importHelpers": true
-  }
+  },
+  "exclude": [
+    "*.test.ts",
+    "*.spec.ts",
+    "temp*.ts",
+    "test"
+  ]
 }

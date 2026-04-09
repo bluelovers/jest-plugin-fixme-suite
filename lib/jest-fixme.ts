@@ -105,7 +105,7 @@ export function createFixmeFunction(testFn: typeof test): IFixmeFunction
 		// Create test using original test function
 		// @ts-ignore - Jest 類型複雜，async 函式返回 void 與 test 相容
 		// Jest types are complex, async function returning void is compatible with test
-		return testFn(title, async () =>
+		return testFn(title, async (...argv: any[]) =>
 		{
 			const startTime = Date.now();
 			let status: 'passed' | 'failed' = 'passed';
@@ -113,12 +113,14 @@ export function createFixmeFunction(testFn: typeof test): IFixmeFunction
 
 			try
 			{
-				// 支援同步與非同步函式
-				// Support sync and async functions
-				const fnAny = fn as () => unknown | Promise<unknown>;
-				await fnAny();
+				/**
+				 * 支援同步與非同步函式
+				 * Support sync and async functions
+				 */
+				// @ts-ignore
+				await fn(...argv);
 			}
-			catch (err)
+			catch (err: unknown)
 			{
 				// 捕获錯誤但記錄為 failed 而不拋出
 				// Capture error but mark as failed without throwing
@@ -128,9 +130,9 @@ export function createFixmeFunction(testFn: typeof test): IFixmeFunction
 				// 輸出錯誤訊息讓 Reporter 可以抓取
 				// Output error message for Reporter to capture
 				console.error(`\n❌ fixme failed (ignored): ${title}`);
-				if (err instanceof Error && err.message)
+				if (error instanceof Error && error.message)
 				{
-					console.error(`   → ${err.message}`);
+					console.error(`   → ${error.message}`);
 				}
 			}
 
